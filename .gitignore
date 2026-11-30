@@ -1,0 +1,9 @@
+node_modules/
+.next/
+generated/
+out/
+coverage/
+*.tsbuildinfo
+.superpowers/
+.env*
+!.env.example
