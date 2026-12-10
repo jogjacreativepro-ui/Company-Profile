@@ -3,26 +3,35 @@
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 
-const AUTO_ADVANCE_MS = 2400;
+const AUTO_ADVANCE_MS = 2600;
 const RESUME_AFTER_PAUSE_MS = 900;
 const TOUCH_PAUSE_MS = 1400;
+
+interface TrackMetrics {
+  count: number;
+  step: number;
+  visible: number;
+  maxIndex: number;
+  maxScrollLeft: number;
+}
 
 export function ProjectCarousel({ children }: { children: ReactNode }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
+  const metricsRef = useRef<TrackMetrics | null>(null);
   const interactionPauseTimerRef = useRef<number | null>(null);
   const wasPausedRef = useRef(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const [visibleCount, setVisibleCount] = useState(4);
   const [totalCards, setTotalCards] = useState(0);
-  const [progress, setProgress] = useState(0);
+  const [progress, setProgress] = useState(20);
   const [isPausedByHover, setIsPausedByHover] = useState(false);
   const [isPausedByFocus, setIsPausedByFocus] = useState(false);
   const [isPausedByTouch, setIsPausedByTouch] = useState(false);
-  const [isInView, setIsInView] = useState(true);
+  const [isInView, setIsInView] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
 
-  const getTrackMetrics = useCallback(() => {
+  const measureTrack = useCallback((): TrackMetrics | null => {
     const track = trackRef.current;
     if (!track) return null;
 
@@ -42,7 +51,9 @@ export function ProjectCarousel({ children }: { children: ReactNode }) {
     const maxIndex = Math.max(0, count - visible);
     const maxScrollLeft = Math.max(0, track.scrollWidth - track.clientWidth);
 
-    return { track, count, step, visible, maxIndex, maxScrollLeft };
+    const nextMetrics: TrackMetrics = { count, step, visible, maxIndex, maxScrollLeft };
+    metricsRef.current = nextMetrics;
+    return nextMetrics;
   }, []);
 
   useEffect(() => {
@@ -69,43 +80,58 @@ export function ProjectCarousel({ children }: { children: ReactNode }) {
     const track = trackRef.current;
     if (!track) return;
 
-    const updateState = () => {
-      const metrics = getTrackMetrics();
+    let rafId = 0;
+
+    const syncFromScrollPosition = () => {
+      rafId = 0;
+      const metrics = metricsRef.current ?? measureTrack();
       if (!metrics) return;
 
       const { count, step, visible, maxIndex, maxScrollLeft } = metrics;
-      setTotalCards(count);
-      setVisibleCount(visible);
-
       const idx = step > 0 ? Math.min(maxIndex, Math.max(0, Math.round(track.scrollLeft / step))) : 0;
-      setActiveIndex(idx);
+      setActiveIndex((prev) => (prev === idx ? prev : idx));
 
-      if (maxScrollLeft <= 2) {
-        setProgress(100);
-      } else {
+      let nextProgress = 100;
+      if (maxScrollLeft > 2) {
         const minPct = Math.max(10, Math.round((visible / count) * 100));
         const ratio = track.scrollLeft / maxScrollLeft;
-        setProgress(Math.min(100, Math.round(minPct + ratio * (100 - minPct))));
+        nextProgress = Math.min(100, Math.round(minPct + ratio * (100 - minPct)));
       }
+      setProgress((prev) => (prev === nextProgress ? prev : nextProgress));
     };
 
-    updateState();
-    track.addEventListener("scroll", updateState, { passive: true });
-    const resizeObserver = new ResizeObserver(updateState);
+    const handleScroll = () => {
+      if (rafId !== 0) return;
+      rafId = window.requestAnimationFrame(syncFromScrollPosition);
+    };
+
+    const handleResize = () => {
+      const metrics = measureTrack();
+      if (!metrics) return;
+      setTotalCards((prev) => (prev === metrics.count ? prev : metrics.count));
+      setVisibleCount((prev) => (prev === metrics.visible ? prev : metrics.visible));
+      syncFromScrollPosition();
+    };
+
+    handleResize();
+    track.addEventListener("scroll", handleScroll, { passive: true });
+    const resizeObserver = new ResizeObserver(handleResize);
     resizeObserver.observe(track);
 
     return () => {
-      track.removeEventListener("scroll", updateState);
+      if (rafId !== 0) window.cancelAnimationFrame(rafId);
+      track.removeEventListener("scroll", handleScroll);
       resizeObserver.disconnect();
     };
-  }, [getTrackMetrics]);
+  }, [measureTrack]);
 
   const scrollStep = useCallback(
     (direction: -1 | 1, wrap = true) => {
-      const metrics = getTrackMetrics();
-      if (!metrics) return;
+      const track = trackRef.current;
+      const metrics = metricsRef.current ?? measureTrack();
+      if (!track || !metrics) return;
 
-      const { track, step, maxIndex, maxScrollLeft } = metrics;
+      const { step, maxIndex, maxScrollLeft } = metrics;
       if (maxIndex === 0 || step <= 0) return;
 
       const currentIndex = Math.min(maxIndex, Math.max(0, Math.round(track.scrollLeft / step)));
@@ -124,7 +150,7 @@ export function ProjectCarousel({ children }: { children: ReactNode }) {
         behavior: prefersReducedMotion ? "auto" : "smooth",
       });
     },
-    [getTrackMetrics, prefersReducedMotion],
+    [measureTrack, prefersReducedMotion],
   );
 
   useEffect(() => {
@@ -234,7 +260,10 @@ export function ProjectCarousel({ children }: { children: ReactNode }) {
             <span>{totalLabel} referensi</span>
           </span>
           <div className="project-carousel-progress" aria-hidden="true">
-            <span className="project-carousel-progress-fill" style={{ width: `${progress}%` }} />
+            <span
+              className="project-carousel-progress-fill"
+              style={{ transform: `scaleX(${Math.max(0.05, Math.min(1, progress / 100))})` }}
+            />
           </div>
         </div>
         <div className="project-carousel-controls">

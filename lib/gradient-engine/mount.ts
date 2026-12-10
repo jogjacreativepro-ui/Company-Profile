@@ -215,7 +215,9 @@ export function mountGradient(
       window.cancelAnimationFrame(raf);
       raf = 0;
     }
-    draw();
+    if (!fresh && visible) {
+      draw();
+    }
   };
 
   const slot: ContextSlot = {
@@ -306,7 +308,10 @@ export function mountGradient(
     slotLostContext(slot);
   }
 
+  let cachedRect: DOMRect | null = null;
+
   const resize = () => {
+    cachedRect = null;
     const dpr = Math.min(maxDpr, window.devicePixelRatio || 1);
     const width = Math.max(1, Math.round(canvas.clientWidth * dpr));
     const height = Math.max(1, Math.round(canvas.clientHeight * dpr));
@@ -322,10 +327,10 @@ export function mountGradient(
   };
 
   const onPointerMove = (event: PointerEvent) => {
-    if (current.interaction.pointer <= 0) {
+    if (!visible || document.hidden || current.interaction.pointer <= 0) {
       return;
     }
-    const rect = canvas.getBoundingClientRect();
+    const rect = (cachedRect ??= canvas.getBoundingClientRect());
     if (rect.width === 0 || rect.height === 0) {
       return;
     }
@@ -342,6 +347,10 @@ export function mountGradient(
     pointerTarget.strength = 0;
   };
   const onScroll = () => {
+    if (!visible || document.hidden) {
+      return;
+    }
+    cachedRect = null;
     const now = performance.now();
     const dt = Math.max(1, now - lastScroll.t) / 1000;
     const dy = window.scrollY - lastScroll.y;

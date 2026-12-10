@@ -1,8 +1,14 @@
 import { ArrowRight, Check, Clock3 } from "lucide-react";
 import { WhatsAppMark } from "@/components/whatsapp-mark";
+import {
+  buildWhatsAppLink,
+  defaultPackageSchemes,
+  defaultSiteSettings,
+} from "@/lib/default-data";
 
-interface PackageScheme {
-  id: string;
+export interface PackageSchemeView {
+  id?: number;
+  code: string;
   tag: string;
   title: string;
   badge?: string;
@@ -11,74 +17,18 @@ interface PackageScheme {
   highlights: readonly string[];
   ctaLabel: string;
   waMessage: string;
-  featured?: boolean;
+  isFeatured?: boolean;
 }
 
-const packageSchemes: readonly PackageScheme[] = [
-  {
-    id: "starter",
-    tag: "SKEMA 01 · PROFIL & LANDING",
-    title: "Starter Bisnis",
-    timeline: "Estimasi ± 5-10 hari kerja",
-    suitableFor:
-      "Cocok untuk UMKM, company profile perdana, jasa profesional, maupun halaman promo terfokus.",
-    highlights: [
-      "Desain rapi menyesuaikan identitas usaha (non-template kaku)",
-      "1 landing page lengkap atau hingga 5 halaman inti",
-      "Tombol WhatsApp, formulir kontak, & sematan Google Maps",
-      "Struktur SEO dasar serta optimasi kecepatan muat seluler",
-      "Preview terlebih dahulu dan revisi terarah sebelum rilis",
-    ],
-    ctaLabel: "Konsultasi Skema Starter",
-    waMessage:
-      "Halo JCPWebSolutions, saya ingin konsultasi mengenai pembuatan website Skema Starter Bisnis.",
-  },
-  {
-    id: "growth",
-    tag: "SKEMA 02 · KATALOG & PENJUALAN",
-    title: "Pertumbuhan & Toko Online",
-    badge: "Paling sering dipilih",
-    timeline: "Estimasi ± 2-3 minggu kerja",
-    suitableFor:
-      "Cocok untuk bisnis berkembang yang butuh katalog produk, toko online, atau sistem reservasi.",
-    highlights: [
-      "Susunan halaman bertingkat untuk banyak kategori layanan/produk",
-      "Katalog produk, filter pencarian, atau alur booking terstruktur",
-      "Panel admin ringkas untuk pembaruan konten dan harga secara mandiri",
-      "Integrasi checkout WhatsApp, ongkos kirim, atau payment gateway",
-      "Pendampingan penyesuaian tampilan hingga website siap digunakan",
-    ],
-    ctaLabel: "Konsultasi Skema Pertumbuhan",
-    waMessage:
-      "Halo JCPWebSolutions, saya ingin konsultasi mengenai pembuatan website Skema Pertumbuhan & Toko Online.",
-    featured: true,
-  },
-  {
-    id: "custom",
-    tag: "SKEMA 03 · SISTEM & WEB CUSTOM",
-    title: "Custom & Terintegrasi",
-    timeline: "Menyesuaikan ruang lingkup",
-    suitableFor:
-      "Cocok untuk perusahaan, instansi, atau platform dengan alur kerja khusus dan integrasi sistem.",
-    highlights: [
-      "Perancangan arsitektur fitur custom mengikuti proses operasional Anda",
-      "Dashboard admin, manajemen peran pengguna, atau portal mitra",
-      "Integrasi API pihak ketiga, sistem internal, maupun database khusus",
-      "Uji coba alur fungsional menyeluruh bersama tim sebelum rilis",
-      "Panduan penggunaan sistem & opsi pendampingan pemeliharaan",
-    ],
-    ctaLabel: "Diskusikan Kebutuhan Custom",
-    waMessage:
-      "Halo JCPWebSolutions, saya ingin berdiskusi mengenai pembuatan website Skema Custom & Terintegrasi.",
-  },
-];
-
-function buildWhatsAppUrl(message: string) {
-  return `https://wa.me/6285600604388?text=${encodeURIComponent(message)}`;
+interface PackagesSectionProps {
+  schemes?: readonly PackageSchemeView[];
+  whatsappNumber?: string;
 }
 
-/** Section A2 presenting transparent project schemes aligned with custom scoping. */
-export function PackagesSection() {
+export function PackagesSection({
+  schemes = defaultPackageSchemes,
+  whatsappNumber = defaultSiteSettings.whatsapp_number,
+}: PackagesSectionProps) {
   return (
     <section
       className="packages section"
@@ -104,10 +54,10 @@ export function PackagesSection() {
         </div>
 
         <div className="package-grid">
-          {packageSchemes.map((scheme) => (
+          {schemes.map((scheme) => (
             <article
-              key={scheme.id}
-              className={`package-card${scheme.featured ? " is-featured" : ""}`}
+              key={scheme.id ?? scheme.code}
+              className={`package-card${scheme.isFeatured ? " is-featured" : ""}`}
             >
               <div className="package-card-head">
                 <div className="package-card-meta">
@@ -140,7 +90,7 @@ export function PackagesSection() {
 
               <a
                 className="package-card-cta"
-                href={buildWhatsAppUrl(scheme.waMessage)}
+                href={buildWhatsAppLink(whatsappNumber, scheme.waMessage)}
                 target="_blank"
                 rel="noreferrer"
               >

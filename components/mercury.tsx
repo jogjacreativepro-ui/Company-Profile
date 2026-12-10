@@ -14,7 +14,7 @@ export interface MercuryProps {
 
 export function Mercury({ className, children }: MercuryProps) {
   return (
-    <GradientBackground defaults={tunedDefaults} {...tunedProps} className={className}>
+    <GradientBackground defaults={tunedDefaults} {...tunedProps} maxDpr={1} className={className}>
       {children}
     </GradientBackground>
   );

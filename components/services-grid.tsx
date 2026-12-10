@@ -1,9 +1,15 @@
 import { ArrowRight, Check } from "lucide-react";
 import Link from "next/link";
 import { getServiceIcon } from "@/lib/service-icons";
-import type { ServicePageData } from "@/lib/services";
 
-export function ServicesGrid({ services }: { services: readonly ServicePageData[] }) {
+export interface ServiceGridItem {
+  slug: string;
+  title: string;
+  description: string;
+  examples: readonly string[];
+}
+
+export function ServicesGrid({ services }: { services: readonly ServiceGridItem[] }) {
   return (
     <div className="service-cards">
       {services.map(({ slug, title, description, examples }, index) => {

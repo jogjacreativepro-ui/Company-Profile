@@ -7,11 +7,24 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ChevronDown, Menu, X } from "lucide-react";
 import { WhatsAppMark } from "@/components/whatsapp-mark";
 import { getServiceIcon } from "@/lib/service-icons";
-import { services } from "@/lib/services";
+import { buildWhatsAppLink, defaultSiteSettings } from "@/lib/default-data";
+import { services as defaultServices } from "@/lib/services";
 
-const WHATSAPP_HREF = "https://wa.me/6285600604388";
+interface NavServiceItem {
+  slug: string;
+  title: string;
+}
 
-export function SiteNav({ homePage = true }: { homePage?: boolean }) {
+export function SiteNav({
+  homePage = true,
+  whatsappNumber = defaultSiteSettings.whatsapp_number,
+  serviceItems = defaultServices,
+}: {
+  homePage?: boolean;
+  whatsappNumber?: string;
+  serviceItems?: readonly NavServiceItem[];
+}) {
+  const whatsappHref = buildWhatsAppLink(whatsappNumber);
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [desktopOpen, setDesktopOpen] = useState(true);
@@ -20,9 +33,16 @@ export function SiteNav({ homePage = true }: { homePage?: boolean }) {
   const [isMobile, setIsMobile] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const closeTimerRef = useRef<number | null>(null);
+  const scrolledRef = useRef(false);
 
   useEffect(() => {
-    const updateScrolled = () => setScrolled(window.scrollY > 24);
+    const updateScrolled = () => {
+      const next = window.scrollY > 24;
+      if (scrolledRef.current !== next) {
+        scrolledRef.current = next;
+        setScrolled(next);
+      }
+    };
     const media = window.matchMedia("(max-width: 960px)");
     const updateMedia = () => {
       setIsMobile(media.matches);
@@ -107,12 +127,8 @@ export function SiteNav({ homePage = true }: { homePage?: boolean }) {
     if (window.location.hash) {
       window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}`);
     }
-    if (document.documentElement.classList.contains("lenis-smooth")) {
-      window.dispatchEvent(new CustomEvent("jcp:scroll-top"));
-    } else {
-      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
-    }
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
   };
 
   const handleBrandToggle = () => {
@@ -146,7 +162,15 @@ export function SiteNav({ homePage = true }: { homePage?: boolean }) {
           title={isExpanded ? "Klik untuk tutup navbar" : "Klik untuk buka navbar"}
           onClick={handleBrandToggle}
         >
-          <Image className="brand-logo" src="/logo.png" alt="" width={112} height={70} />
+          <Image
+            className="brand-logo"
+            src="/logo.png"
+            alt=""
+            width={112}
+            height={70}
+            loading="eager"
+            fetchPriority="high"
+          />
           <span className="brand-wordmark">
             <strong>JCP</strong>WebSolutions
           </span>
@@ -215,7 +239,7 @@ export function SiteNav({ homePage = true }: { homePage?: boolean }) {
                 </a>
               </div>
               <div className="nav-dropdown-grid" role="list">
-                {services.map((item, index) => {
+                {serviceItems.map((item, index) => {
                   const href = `/layanan/${item.slug}`;
                   const isCurrent = pathname === href;
                   const ItemIcon = getServiceIcon(item.slug);
@@ -266,7 +290,7 @@ export function SiteNav({ homePage = true }: { homePage?: boolean }) {
           </a>
           <a
             className="button button-small"
-            href={WHATSAPP_HREF}
+            href={whatsappHref}
             target="_blank"
             rel="noreferrer"
             onClick={closeAllMenus}

@@ -35,8 +35,9 @@
     "app/**/*.tsx",
     "components/**/*.ts",
     "components/**/*.tsx",
-    "lib/utils.ts",
-    "lib/gradient-engine/**/*.ts",
+    "lib/**/*.ts",
+    "proxy.ts",
+    "prisma/**/*.ts",
     "next.config.ts",
     ".next/dev/types/**/*.ts"
   ],

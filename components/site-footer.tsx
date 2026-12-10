@@ -1,6 +1,11 @@
 import Image from "next/image";
 import { ArrowUp, Mail, MapPin } from "lucide-react";
 import { WhatsAppMark } from "@/components/whatsapp-mark";
+import {
+  buildWhatsAppLink,
+  defaultSiteSettings,
+  type SiteSettingsMap,
+} from "@/lib/default-data";
 
 const navigationLinks = [
   ["Beranda", "home"],
@@ -11,17 +16,26 @@ const navigationLinks = [
   ["Kontak", "contact"],
 ] as const;
 
-const serviceLinks = [
-  ["Company profile", "website-company-profile"],
-  ["Landing page promosi", "landing-page-promosi"],
-  ["Toko online", "toko-online"],
-  ["Booking & reservasi", "booking-reservasi"],
-  ["Website portofolio", "website-portofolio"],
-  ["Website custom", "website-custom"],
+const defaultServiceLinks = [
+  { title: "Company profile", slug: "website-company-profile" },
+  { title: "Landing page promosi", slug: "landing-page-promosi" },
+  { title: "Toko online", slug: "toko-online" },
+  { title: "Booking & reservasi", slug: "booking-reservasi" },
+  { title: "Website portofolio", slug: "website-portofolio" },
+  { title: "Website custom", slug: "website-custom" },
 ] as const;
 
-export function SiteFooter({ homePage = true }: { homePage?: boolean }) {
+export function SiteFooter({
+  homePage = true,
+  settings = defaultSiteSettings,
+  serviceItems = defaultServiceLinks,
+}: {
+  homePage?: boolean;
+  settings?: SiteSettingsMap;
+  serviceItems?: readonly { slug: string; title: string }[];
+}) {
   const sectionHref = (section: string) => (homePage ? `#${section}` : `/#${section}`);
+  const waHref = buildWhatsAppLink(settings.whatsapp_number);
 
   return (
     <footer className={`footer${homePage ? " footer-home" : ""}`}>
@@ -32,10 +46,12 @@ export function SiteFooter({ homePage = true }: { homePage?: boolean }) {
               <Image className="brand-logo" src="/logo.png" alt="" width={112} height={70} />
               <span className="footer-wordmark"><strong>JCP</strong>WebSolutions</span>
             </a>
-            <p className="footer-tagline">Website untuk kebutuhan dan tujuan bisnis Anda, dirancang bersama tim Jogja Creative Production di Yogyakarta.</p>
-            <a className="footer-location-link" href="https://maps.app.goo.gl/dxHBpge1sCeYmigX8" target="_blank" rel="noreferrer">
+            <p className="footer-tagline">
+              Website untuk kebutuhan dan tujuan bisnis Anda, dirancang bersama tim {settings.studio_name} di {settings.address}.
+            </p>
+            <a className="footer-location-link" href={settings.maps_url} target="_blank" rel="noreferrer">
               <MapPin size={15} aria-hidden="true" />
-              <span>Yogyakarta, Indonesia</span>
+              <span>{settings.address}</span>
             </a>
           </div>
           <div className="footer-col">
@@ -53,8 +69,8 @@ export function SiteFooter({ homePage = true }: { homePage?: boolean }) {
               JENIS WEBSITE
             </span>
             <nav className="footer-nav" aria-labelledby="footer-services-heading">
-              {serviceLinks.map(([label, slug]) => (
-                <a href={`/layanan/${slug}`} key={slug}>{label}</a>
+              {serviceItems.map((item) => (
+                <a href={`/layanan/${item.slug}`} key={item.slug}>{item.title}</a>
               ))}
             </nav>
           </div>
@@ -62,24 +78,26 @@ export function SiteFooter({ homePage = true }: { homePage?: boolean }) {
             <span className="footer-heading">
               HUBUNGI KAMI
             </span>
-            <p className="footer-locale-lead">Diskusikan kebutuhan website Anda bersama tim kami.</p>
+            <p className="footer-locale-lead">
+              Diskusikan kebutuhan website Anda bersama tim kami. {settings.office_hours}
+            </p>
             <div className="footer-contact-list">
-              <a className="footer-contact-link" href="https://wa.me/6285600604388" target="_blank" rel="noreferrer">
+              <a className="footer-contact-link" href={waHref} target="_blank" rel="noreferrer">
                 <span className="footer-contact-icon" aria-hidden="true">
                   <WhatsAppMark className="whatsapp-mark" />
                 </span>
                 <span className="footer-contact-copy">
                   <span className="footer-contact-label">WhatsApp</span>
-                  <span className="footer-contact-value">+62 856-0060-4388</span>
+                  <span className="footer-contact-value">{settings.whatsapp_display}</span>
                 </span>
               </a>
-              <a className="footer-contact-link" href="mailto:jogjacreativeproduction@gmail.com">
+              <a className="footer-contact-link" href={`mailto:${settings.email}`}>
                 <span className="footer-contact-icon" aria-hidden="true">
                   <Mail size={16} />
                 </span>
                 <span className="footer-contact-copy">
                   <span className="footer-contact-label">Email</span>
-                  <span className="footer-contact-value">jogjacreativeproduction@gmail.com</span>
+                  <span className="footer-contact-value">{settings.email}</span>
                 </span>
               </a>
             </div>
@@ -90,7 +108,7 @@ export function SiteFooter({ homePage = true }: { homePage?: boolean }) {
           <span className="footer-signoff-wordmark"><strong>JCP</strong>WebSolutions</span>
         </a>
         <div className="footer-bottom">
-          <span className="footer-meta">JCPWebSolutions · Jogja Creative Production, Yogyakarta</span>
+          <span className="footer-meta">JCPWebSolutions · {settings.studio_name}, {settings.address}</span>
           <a className="footer-top-link" href={sectionHref("home")}>
             <span>Kembali ke atas</span>
             <ArrowUp size={15} aria-hidden="true" />

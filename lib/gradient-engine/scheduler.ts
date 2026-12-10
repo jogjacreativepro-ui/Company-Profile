@@ -105,6 +105,7 @@ interface SlotState {
 }
 
 const slots = new Map<ContextSlot, SlotState>();
+const nearElements = new Set<Element>();
 let wantedSlots = new Set<ContextSlot>();
 let frame = 0;
 let listening = false;
@@ -534,33 +535,56 @@ export function slotLostContext(slot: ContextSlot): void {
   scheduleContexts();
 }
 
+function onScrollSchedule() {
+  if (nearElements.size === 0) return;
+  scheduleContexts();
+}
+
+function onScrollNote() {
+  if (nearElements.size === 0) return;
+  noteScroll();
+}
+
 function listen(on: boolean) {
   if (on === listening) {
     return;
   }
   listening = on;
   if (on) {
-    window.addEventListener("scroll", scheduleContexts, {
+    window.addEventListener("scroll", onScrollSchedule, {
       capture: true,
       passive: true,
     });
-    window.addEventListener("scroll", noteScroll, {
+    window.addEventListener("scroll", onScrollNote, {
       capture: true,
       passive: true,
     });
     window.addEventListener("resize", onWindowResize, { passive: true });
-    observer = new IntersectionObserver(scheduleContexts, {
-      rootMargin: `${APPROACH_MARGIN * 100}% 0px`,
-    });
+    observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            nearElements.add(entry.target);
+          } else {
+            nearElements.delete(entry.target);
+          }
+        }
+        scheduleContexts();
+      },
+      {
+        rootMargin: `${APPROACH_MARGIN * 100}% 0px`,
+      },
+    );
     for (const slot of slots.keys()) {
       observer.observe(slot.element);
     }
   } else {
-    window.removeEventListener("scroll", scheduleContexts, { capture: true });
-    window.removeEventListener("scroll", noteScroll, { capture: true });
+    window.removeEventListener("scroll", onScrollSchedule, { capture: true });
+    window.removeEventListener("scroll", onScrollNote, { capture: true });
     window.removeEventListener("resize", onWindowResize);
     observer?.disconnect();
     observer = null;
+    nearElements.clear();
     window.cancelAnimationFrame(frame);
     frame = 0;
   }
@@ -578,6 +602,7 @@ export function registerSlot(slot: ContextSlot): void {
 }
 
 export function unregisterSlot(slot: ContextSlot): void {
+  nearElements.delete(slot.element);
   if (!slots.delete(slot)) {
     return;
   }

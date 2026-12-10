@@ -1,4 +1,5 @@
 import { ExternalLink, Globe } from "lucide-react";
+import { ShimmerImage } from "@/components/shimmer-image";
 import type { ServiceReference } from "@/lib/services";
 
 export function ServiceReferenceGrid({
@@ -21,7 +22,16 @@ export function ServiceReferenceGrid({
             aria-label={`Kunjungi situs ${name}`}
           >
             <div className="service-reference-preview" aria-hidden="true">
-              {previewImage ? <img src={previewImage} alt="" width={1470} height={712} loading="lazy" /> : null}
+              {previewImage ? (
+                <ShimmerImage
+                  src={previewImage}
+                  alt=""
+                  ariaHidden
+                  width={1470}
+                  height={712}
+                  sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 440px"
+                />
+              ) : null}
               <span className="service-reference-preview-label">{badgePrefix} · {name}</span>
             </div>
             <div className="service-reference-info">

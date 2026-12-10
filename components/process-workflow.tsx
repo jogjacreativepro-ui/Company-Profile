@@ -30,10 +30,16 @@ const workSteps = [
   },
 ];
 
+interface CachedLayoutInfo {
+  isSticky: boolean;
+  headerHeight: number;
+}
+
 function getTimelineMetrics(
   section: HTMLElement,
   firstNode: HTMLButtonElement,
   lastNode: HTMLButtonElement,
+  cachedLayout: CachedLayoutInfo,
 ) {
   const vh = window.innerHeight;
   const sectionRect = section.getBoundingClientRect();
@@ -41,9 +47,7 @@ function getTimelineMetrics(
   const lastRect = lastNode.getBoundingClientRect();
   const firstCenter = firstRect.top + firstRect.height / 2;
   const lastCenter = lastRect.top + lastRect.height / 2;
-  const isSticky = window.getComputedStyle(section).position === "sticky";
-  const headerEl = document.querySelector<HTMLElement>(".site-header");
-  const headerHeight = headerEl ? Math.round(headerEl.getBoundingClientRect().height) : 88;
+  const { isSticky, headerHeight } = cachedLayout;
 
   const startCenterY = vh * 0.56;
   const spanByCards = Math.max(200, lastCenter - firstCenter + (startCenterY - vh * 0.45));
@@ -61,6 +65,7 @@ export function ProcessWorkflow() {
   const sectionRef = useRef<HTMLElement | null>(null);
   const stepRefs = useRef<Array<HTMLLIElement | null>>([]);
   const nodeRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const layoutCacheRef = useRef<CachedLayoutInfo>({ isSticky: false, headerHeight: 88 });
   const [activeIndex, setActiveIndex] = useState(0);
 
   useEffect(() => {
@@ -68,7 +73,23 @@ export function ProcessWorkflow() {
     if (!section) return;
 
     const reduceMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const headerEl = document.querySelector<HTMLElement>(".site-header");
+    const lastFills = new Array<string>(workSteps.length).fill("");
+    let isNearViewport = true;
     let rafId = 0;
+
+    const measureLayout = () => {
+      layoutCacheRef.current = {
+        isSticky: window.getComputedStyle(section).position === "sticky",
+        headerHeight: headerEl ? Math.round(headerEl.getBoundingClientRect().height) : 88,
+      };
+    };
+
+    const setFillIfChanged = (index: number, step: HTMLLIElement, value: string) => {
+      if (lastFills[index] === value) return;
+      lastFills[index] = value;
+      step.style.setProperty("--segment-fill", value);
+    };
 
     const syncTimeline = () => {
       rafId = 0;
@@ -77,9 +98,7 @@ export function ProcessWorkflow() {
       if (steps.length === 0 || nodes.length === 0) return;
 
       if (reduceMotionQuery.matches) {
-        steps.forEach((step) => {
-          step.style.setProperty("--segment-fill", "1");
-        });
+        steps.forEach((step, idx) => setFillIfChanged(idx, step, "1"));
         return;
       }
 
@@ -87,6 +106,7 @@ export function ProcessWorkflow() {
         section,
         nodes[0],
         nodes[nodes.length - 1],
+        layoutCacheRef.current,
       );
       const overallProgress = Math.max(0, Math.min(1, (startCenterY - firstCenter) / totalSpan));
       const segmentCount = Math.max(1, steps.length - 1);
@@ -95,31 +115,54 @@ export function ProcessWorkflow() {
       let nextActive = 0;
       for (let i = 0; i < steps.length - 1; i++) {
         const fill = Math.max(0, Math.min(1, scaled - i));
-        steps[i].style.setProperty("--segment-fill", fill.toFixed(3));
+        setFillIfChanged(i, steps[i], fill.toFixed(3));
         if (fill >= 0.86) {
           nextActive = i + 1;
         }
       }
 
-      steps[steps.length - 1].style.setProperty("--segment-fill", "0");
+      setFillIfChanged(steps.length - 1, steps[steps.length - 1], "0");
       setActiveIndex((prev) => (prev === nextActive ? prev : nextActive));
     };
 
     const scheduleSync = () => {
+      if (!isNearViewport || rafId !== 0) return;
+      rafId = window.requestAnimationFrame(syncTimeline);
+    };
+
+    const handleResize = () => {
+      measureLayout();
       if (rafId !== 0) return;
       rafId = window.requestAnimationFrame(syncTimeline);
     };
 
+    let io: IntersectionObserver | null = null;
+    if (typeof IntersectionObserver !== "undefined") {
+      io = new IntersectionObserver(
+        ([entry]) => {
+          isNearViewport = entry.isIntersecting;
+          if (isNearViewport) {
+            measureLayout();
+            scheduleSync();
+          }
+        },
+        { rootMargin: "280px 0px" },
+      );
+      io.observe(section);
+    }
+
+    measureLayout();
     syncTimeline();
     window.addEventListener("scroll", scheduleSync, { passive: true });
-    window.addEventListener("resize", scheduleSync, { passive: true });
-    reduceMotionQuery.addEventListener("change", scheduleSync);
+    window.addEventListener("resize", handleResize, { passive: true });
+    reduceMotionQuery.addEventListener("change", handleResize);
 
     return () => {
+      io?.disconnect();
       if (rafId !== 0) window.cancelAnimationFrame(rafId);
       window.removeEventListener("scroll", scheduleSync);
-      window.removeEventListener("resize", scheduleSync);
-      reduceMotionQuery.removeEventListener("change", scheduleSync);
+      window.removeEventListener("resize", handleResize);
+      reduceMotionQuery.removeEventListener("change", handleResize);
     };
   }, []);
 
@@ -130,8 +173,15 @@ export function ProcessWorkflow() {
     if (!section || !firstNode || !lastNode) return;
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const headerEl = document.querySelector<HTMLElement>(".site-header");
+    const freshLayout: CachedLayoutInfo = {
+      isSticky: window.getComputedStyle(section).position === "sticky",
+      headerHeight: headerEl ? Math.round(headerEl.getBoundingClientRect().height) : 88,
+    };
+    layoutCacheRef.current = freshLayout;
+
     const { firstCenter, startCenterY, totalSpan, isSticky, endSectionBottom } =
-      getTimelineMetrics(section, firstNode, lastNode);
+      getTimelineMetrics(section, firstNode, lastNode, freshLayout);
     const ratio = index === 0 ? 0 : index / Math.max(1, workSteps.length - 1);
     const targetFirstCenter = startCenterY - ratio * totalSpan;
     const projectsEl = document.querySelector<HTMLElement>(".projects");
@@ -142,11 +192,6 @@ export function ProcessWorkflow() {
     const deltaY = firstCenter - targetFirstCenter - (ratio < 1 ? stuckOverlap : 0);
 
     setActiveIndex(index);
-    if (!reduceMotion && document.documentElement.classList.contains("lenis-smooth")) {
-      window.dispatchEvent(new CustomEvent("jcp:scroll-by", { detail: { top: deltaY } }));
-      return;
-    }
-
     window.scrollBy({
       top: deltaY,
       behavior: reduceMotion ? "auto" : "smooth",
