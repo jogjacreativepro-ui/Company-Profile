@@ -7,7 +7,6 @@ import {
   FolderKanban,
   HelpCircle,
   Inbox,
-  Layers,
   Settings,
 } from "lucide-react";
 import { ensureDatabaseReady } from "@/lib/db-bootstrap";
@@ -46,7 +45,6 @@ export default async function AdminDashboardPage() {
     totalHomeProjects,
     totalServices,
     totalReferences,
-    totalPackages,
     totalFaqs,
     recentLeads,
   ] = await Promise.all([
@@ -56,7 +54,6 @@ export default async function AdminDashboardPage() {
     prisma.homeProject.count(),
     prisma.service.count(),
     prisma.serviceReference.count(),
-    prisma.packageScheme.count(),
     prisma.faqItem.count(),
     prisma.lead.findMany({
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
@@ -71,7 +68,7 @@ export default async function AdminDashboardPage() {
           <p className="adm-kicker">RINGKASAN</p>
           <h1>Dashboard Admin</h1>
           <p className="adm-subtitle">
-            Pantau calon klien yang masuk dan kelola konten publik JCPWebSolutions dari satu tempat.
+            Pantau calon klien yang tercatat dan kelola konten publik JCPWebSolutions dari satu tempat.
           </p>
         </div>
         <div className="adm-page-actions">
@@ -89,7 +86,7 @@ export default async function AdminDashboardPage() {
             <Inbox size={18} aria-hidden="true" />
           </div>
           <p className="adm-stat-value">{newLeads}</p>
-          <p className="adm-stat-note">Dari total {totalLeads} pesan konsultasi tercatat</p>
+          <p className="adm-stat-note">Dari total {totalLeads} catatan konsultasi tersimpan</p>
         </article>
 
         <article className="adm-stat-card">
@@ -116,13 +113,11 @@ export default async function AdminDashboardPage() {
 
         <article className="adm-stat-card">
           <div className="adm-stat-head">
-            <span>Skema &amp; FAQ</span>
-            <Layers size={18} aria-hidden="true" />
+            <span>Pertanyaan FAQ</span>
+            <HelpCircle size={18} aria-hidden="true" />
           </div>
-          <p className="adm-stat-value">
-            {totalPackages} <span className="adm-stat-sub">/ {totalFaqs} FAQ</span>
-          </p>
-          <p className="adm-stat-note">Tampil di bagian skema website dan tanya jawab</p>
+          <p className="adm-stat-value">{totalFaqs}</p>
+          <p className="adm-stat-note">Tampil di bagian tanya jawab beranda</p>
         </article>
       </section>
 
@@ -131,7 +126,7 @@ export default async function AdminDashboardPage() {
           <div className="adm-panel-head">
             <div>
               <h2 id="recent-leads-heading">Lead Konsultasi Terbaru</h2>
-              <p>Pesan dari formulir kontak beranda atau catatan manual tim.</p>
+              <p>Daftar calon klien dan catatan tindak lanjut tim.</p>
             </div>
             <Link href="/admin/leads" className="adm-inline-link">
               <span>Lihat semua</span>
@@ -142,9 +137,9 @@ export default async function AdminDashboardPage() {
           {recentLeads.length === 0 ? (
             <div className="adm-empty">
               <Inbox size={26} aria-hidden="true" />
-              <h3>Belum ada lead masuk</h3>
+              <h3>Belum ada lead tercatat</h3>
               <p>
-                Pesan dari formulir konsultasi di bagian Kontak beranda akan muncul di sini otomatis. Anda juga bisa mencatat calon klien manual.
+                Catat calon klien secara manual untuk memantau status penawaran dan tindak lanjut WhatsApp.
               </p>
               <Link href="/admin/leads" className="adm-btn adm-btn-secondary">
                 Catat lead manual
@@ -166,7 +161,10 @@ export default async function AdminDashboardPage() {
                     <tr key={lead.id}>
                       <td>
                         <div className="adm-cell-strong">{lead.name}</div>
-                        <div className="adm-cell-muted">{lead.message.slice(0, 72)}{lead.message.length > 72 ? "..." : ""}</div>
+                        <div className="adm-cell-muted">
+                          {lead.message.slice(0, 72)}
+                          {lead.message.length > 72 ? "..." : ""}
+                        </div>
                       </td>
                       <td className="adm-tabular">{lead.whatsapp}</td>
                       <td>
@@ -209,18 +207,18 @@ export default async function AdminDashboardPage() {
               </span>
               <span className="adm-quick-copy">
                 <strong>Layanan &amp; Referensi Detail</strong>
-                <span>Edit 6 jenis layanan, deskripsi, dan daftar referensi/portofolio beserta gambar.</span>
+                <span>Edit {totalServices} jenis layanan, deskripsi, dan daftar referensi/portofolio beserta gambar.</span>
               </span>
               <ArrowRight size={16} aria-hidden="true" />
             </Link>
 
-            <Link href="/admin/packages" className="adm-quick-item">
+            <Link href="/admin/faqs" className="adm-quick-item">
               <span className="adm-quick-icon" aria-hidden="true">
                 <HelpCircle size={18} />
               </span>
               <span className="adm-quick-copy">
-                <strong>Skema Website &amp; FAQ</strong>
-                <span>Atur rincian skema pengerjaan, estimasi waktu, dan pertanyaan umum.</span>
+                <strong>Pertanyaan Umum (FAQ)</strong>
+                <span>Atur {totalFaqs} daftar pertanyaan dan jawaban yang tampil di halaman beranda.</span>
               </span>
               <ArrowRight size={16} aria-hidden="true" />
             </Link>

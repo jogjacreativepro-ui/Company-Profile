@@ -8,9 +8,8 @@ import {
 } from "lucide-react";
 import { FAQ } from "@/components/faq";
 import { AdvantagesSection } from "@/components/advantages-section";
-import { ConsultationForm } from "@/components/consultation-form";
+import { FloatingWhatsApp } from "@/components/floating-whatsapp";
 import { Mercury } from "@/components/mercury";
-import { PackagesSection } from "@/components/packages-section";
 import { ProcessWorkflow } from "@/components/process-workflow";
 import { ProjectCarousel } from "@/components/project-carousel";
 import { ScrollTransitions } from "@/components/scroll-transitions";
@@ -23,7 +22,6 @@ import { WhatsAppMark } from "@/components/whatsapp-mark";
 import {
   getCmsFaqs,
   getCmsHomeProjects,
-  getCmsPackages,
   getCmsServices,
   getSiteSettings,
 } from "@/lib/cms";
@@ -45,10 +43,9 @@ const organizationSchema = siteUrl
   : null;
 
 export default async function HomePage() {
-  const [cmsServices, cmsHomeProjects, cmsPackages, cmsFaqs, settings] = await Promise.all([
+  const [cmsServices, cmsHomeProjects, cmsFaqs, settings] = await Promise.all([
     getCmsServices(),
     getCmsHomeProjects(),
-    getCmsPackages(),
     getCmsFaqs(),
     getSiteSettings(),
   ]);
@@ -162,8 +159,6 @@ export default async function HomePage() {
           </div>
         </section>
 
-        <PackagesSection schemes={cmsPackages} whatsappNumber={settings.whatsapp_number} />
-
         <section className="faq-section section" id="faq" aria-labelledby="faq-title">
           <div className="wrap faq-layout">
             <div className="faq-intro">
@@ -248,7 +243,6 @@ export default async function HomePage() {
                       <WhatsAppMark className="whatsapp-mark" />
                       <span>{settings.cta_primary_label}</span>
                     </a>
-                    <ConsultationForm services={navServiceItems} />
                   </div>
                   <div className="contact-channels" aria-label="Saluran kontak langsung">
                     <a className="contact-channel" href={waHref} target="_blank" rel="noreferrer">
@@ -299,6 +293,7 @@ export default async function HomePage() {
         </section>
       </main>
       <SiteFooter settings={settings} serviceItems={navServiceItems} />
+      <FloatingWhatsApp whatsappNumber={settings.whatsapp_number} />
     </>
   );
 }

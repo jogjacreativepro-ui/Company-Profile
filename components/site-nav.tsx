@@ -282,9 +282,6 @@ export function SiteNav({
           <a href={sectionHref("projects")} onClick={closeAllMenus}>
             Contoh Website
           </a>
-          <a href={sectionHref("packages")} onClick={closeAllMenus}>
-            Skema Website
-          </a>
           <a href={sectionHref("contact")} onClick={closeAllMenus}>
             Kontak
           </a>

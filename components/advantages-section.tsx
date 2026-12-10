@@ -55,7 +55,7 @@ const advantages: readonly AdvantageItem[] = [
     tag: "Konversi Cepat",
     title: "Terhubung langsung ke WhatsApp",
     description:
-      "Tombol konsultasi, formulir pesan, dan tautan lokasi diarahkan langsung ke kontak tim Anda supaya prospek tidak terlewat.",
+      "Tombol konsultasi WhatsApp, alamat email, dan tautan lokasi diarahkan langsung ke kontak tim Anda supaya prospek tidak terlewat.",
     icon: MessageSquareMore,
     variant: "standard",
   },

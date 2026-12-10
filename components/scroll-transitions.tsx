@@ -11,7 +11,6 @@ const revealSelectors = [
   ".section-summary",
   ".service-card",
   ".advantage-card",
-  ".package-card",
   ".project-card",
   ".faq-intro",
   ".faq-item",

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ArrowDown, BookOpen, ChevronRight, Layers } from "lucide-react";
+import { FloatingWhatsApp } from "@/components/floating-whatsapp";
 import { ScrollTransitions } from "@/components/scroll-transitions";
 import { ServiceCtaSection } from "@/components/service-cta-section";
 import { ServiceReferenceGrid } from "@/components/service-reference-grid";
@@ -223,6 +224,10 @@ export default async function ServicePage({ params }: ServicePageProps) {
         homePage={false}
         settings={settings}
         serviceItems={navServiceItems}
+      />
+      <FloatingWhatsApp
+        whatsappNumber={settings.whatsapp_number}
+        serviceTitle={service.title}
       />
     </>
   );

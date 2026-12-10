@@ -207,7 +207,7 @@ export function LeadsManager({ initialLeads, serviceOptions }: LeadsManagerProps
           <p className="adm-kicker">CALON KLIEN</p>
           <h1>Lead Konsultasi</h1>
           <p className="adm-subtitle">
-            Kelola pesan konsultasi yang masuk dari website, perbarui status tindak lanjut, dan hubungi klien langsung lewat WhatsApp.
+            Catat dan kelola data calon klien, perbarui status tindak lanjut, lalu hubungi langsung lewat WhatsApp.
           </p>
         </div>
         <div className="adm-page-actions">
@@ -376,7 +376,7 @@ export function LeadsManager({ initialLeads, serviceOptions }: LeadsManagerProps
             <h3>{leads.length === 0 ? "Belum ada lead konsultasi" : "Tidak ada hasil yang cocok"}</h3>
             <p>
               {leads.length === 0
-                ? "Setiap pengiriman dari formulir konsultasi di halaman beranda akan langsung masuk ke daftar ini."
+                ? "Gunakan tombol Catat Lead Manual untuk menambahkan calon klien dan memantau tindak lanjutnya di sini."
                 : "Coba ubah filter status atau kata kunci pencarian Anda."}
             </p>
           </div>

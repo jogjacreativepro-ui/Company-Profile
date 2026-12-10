@@ -30,7 +30,7 @@ const navItems = [
   { href: "/admin/leads", label: "Lead Konsultasi", icon: Inbox, exact: false, showBadge: true },
   { href: "/admin/projects", label: "Proyek Beranda", icon: FolderKanban, exact: false },
   { href: "/admin/services", label: "Layanan & Referensi", icon: Briefcase, exact: false },
-  { href: "/admin/packages", label: "Skema & FAQ", icon: HelpCircle, exact: false },
+  { href: "/admin/faqs", label: "FAQ", icon: HelpCircle, exact: false },
   { href: "/admin/settings", label: "Pengaturan Bisnis", icon: Settings, exact: false },
 ] as const;
 

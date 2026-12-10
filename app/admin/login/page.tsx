@@ -21,7 +21,7 @@ const adminModules = [
   {
     code: "01",
     title: "Lead Konsultasi",
-    desc: "Pantau pesan masuk dari formulir situs dan tindak lanjuti ke WhatsApp.",
+    desc: "Catat calon klien, pantau status prospek, dan tindak lanjuti ke WhatsApp.",
   },
   {
     code: "02",
@@ -30,8 +30,8 @@ const adminModules = [
   },
   {
     code: "03",
-    title: "Skema & FAQ",
-    desc: "Perbarui cakupan skema pengerjaan website dan daftar tanya jawab.",
+    title: "Pertanyaan Umum (FAQ)",
+    desc: "Perbarui daftar tanya jawab yang tampil di halaman beranda.",
   },
   {
     code: "04",
@@ -77,7 +77,7 @@ export default async function AdminLoginPage({ searchParams }: LoginPageProps) {
         <div className="adm-login-showcase-body">
           <div className="adm-login-interlock" aria-hidden="true" />
           <p className="adm-login-showcase-title">
-            Ruang kendali konten situs &amp; konsultasi calon klien.
+            Ruang kendali konten situs &amp; catatan konsultasi calon klien.
           </p>
           <p className="adm-login-showcase-lead">
             Seluruh pembaruan yang disimpan melalui panel ini langsung diterapkan ke halaman publik JCPWebSolutions.
