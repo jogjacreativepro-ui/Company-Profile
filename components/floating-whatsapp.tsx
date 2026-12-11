@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { CheckCircle2, ExternalLink, X } from "lucide-react";
-import { WhatsAppMark } from "@/components/whatsapp-mark";
+import { WhatsAppLogo, WhatsAppMark } from "@/components/whatsapp-mark";
 import { buildWhatsAppLink, defaultSiteSettings } from "@/lib/default-data";
 
 interface FloatingWhatsAppProps {
@@ -237,7 +237,9 @@ export function FloatingWhatsApp({
         {open ? (
           <X size={24} className="floating-wa-trigger-close" aria-hidden="true" />
         ) : (
-          <WhatsAppMark className="floating-wa-icon" />
+          <span className="floating-wa-float" aria-hidden="true">
+            <WhatsAppLogo className="floating-wa-icon" />
+          </span>
         )}
       </button>
     </div>

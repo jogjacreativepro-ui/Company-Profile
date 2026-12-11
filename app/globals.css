@@ -6467,61 +6467,84 @@ main#main {
 
 .floating-wa-trigger {
   position: relative;
-  width: 56px;
-  height: 56px;
+  width: 60px;
+  height: 60px;
   padding: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 2px solid var(--palette-yellow);
-  border-radius: 14px;
-  background: #06245a;
-  color: var(--palette-yellow);
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #ffffff;
   cursor: pointer;
-  box-shadow: 0 12px 28px rgba(4, 5, 6, 0.28);
   transition:
-    background-color 0.18s ease,
-    border-color 0.18s ease,
-    color 0.18s ease,
-    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.18s ease;
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.2s ease;
 }
 
 .floating-wa-trigger.is-open {
+  border: 2px solid #ffffff;
+  background: #06245a;
   color: #ffffff;
+  box-shadow: 0 12px 28px rgba(4, 5, 6, 0.28);
 }
 
-.floating-wa-trigger:hover {
-  border-color: #ffffff;
+.floating-wa-trigger:not(.is-open):hover {
+  transform: scale(1.08);
+}
+
+.floating-wa-trigger:not(.is-open):active {
+  transform: scale(0.95);
+}
+
+.floating-wa-trigger:not(.is-open):hover .floating-wa-icon {
+  filter: drop-shadow(0 12px 22px rgba(4, 5, 6, 0.32)) drop-shadow(0 3px 6px rgba(4, 5, 6, 0.18));
+}
+
+.floating-wa-trigger:not(.is-open):active .floating-wa-icon {
+  filter: drop-shadow(0 5px 12px rgba(4, 5, 6, 0.24));
+}
+
+.floating-wa-trigger.is-open:hover {
+  border-color: var(--palette-yellow);
   background: var(--palette-blue);
   transform: translateY(-2px);
   box-shadow: 0 16px 32px rgba(4, 5, 6, 0.34);
 }
 
-.floating-wa-trigger:active {
-  border-color: var(--palette-yellow);
+.floating-wa-trigger.is-open:active {
+  border-color: #ffffff;
   background: #041a42;
   transform: translateY(0);
   box-shadow: 0 8px 18px rgba(4, 5, 6, 0.26);
 }
 
 .floating-wa-trigger:focus-visible {
-  border-color: #ffffff;
-  background: var(--palette-blue);
   outline: 3px solid var(--palette-blue);
-  outline-offset: 3px;
-  box-shadow: 0 0 0 6px #ffffff, 0 12px 28px rgba(4, 5, 6, 0.28);
+  outline-offset: 4px;
+  box-shadow: 0 0 0 6px #ffffff;
+}
+
+.floating-wa-float {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  will-change: transform;
 }
 
 .floating-wa-icon {
   display: block;
-  width: 28px;
-  height: 28px;
-  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.floating-wa-trigger:hover .floating-wa-icon {
-  transform: scale(1.08) rotate(-8deg);
+  width: 56px;
+  height: 56px;
+  transform-origin: center 55%;
+  filter: drop-shadow(0 8px 18px rgba(4, 5, 6, 0.24)) drop-shadow(0 2px 5px rgba(4, 5, 6, 0.14));
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), filter 0.24s ease;
 }
 
 .floating-wa-trigger-close {
@@ -6529,7 +6552,7 @@ main#main {
   transition: transform 0.2s ease;
 }
 
-.floating-wa-trigger:hover .floating-wa-trigger-close {
+.floating-wa-trigger.is-open:hover .floating-wa-trigger-close {
   transform: rotate(90deg);
 }
 
@@ -6798,19 +6821,34 @@ main#main {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .floating-wa-trigger:not(.is-open)::after {
+  .floating-wa-trigger:not(.is-open) .floating-wa-float::before {
     content: "";
     position: absolute;
-    inset: -3px;
-    border-radius: 16px;
-    border: 2px solid var(--palette-yellow);
+    inset: 3px;
+    z-index: -1;
+    border-radius: 50%;
+    border: 2px solid #1ba94f;
+    background: rgba(27, 169, 79, 0.2);
     opacity: 0;
     pointer-events: none;
-    animation: floating-wa-ring 1.5s ease-out 0.6s 2;
+    animation: floating-wa-ring 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+
+  .floating-wa-trigger:not(.is-open) .floating-wa-float {
+    animation: floating-wa-bob 2.8s ease-in-out infinite;
   }
 
   .floating-wa-trigger:not(.is-open) .floating-wa-icon {
-    animation: floating-wa-nudge 1.15s ease-in-out 0.6s 2;
+    animation: floating-wa-wiggle 4s ease-in-out infinite;
+  }
+
+  .floating-wa-trigger:not(.is-open):hover .floating-wa-float::before,
+  .floating-wa-trigger:not(.is-open):focus-visible .floating-wa-float::before,
+  .floating-wa-trigger:not(.is-open):hover .floating-wa-float,
+  .floating-wa-trigger:not(.is-open):focus-visible .floating-wa-float,
+  .floating-wa-trigger:not(.is-open):hover .floating-wa-icon,
+  .floating-wa-trigger:not(.is-open):focus-visible .floating-wa-icon {
+    animation-play-state: paused;
   }
 
   .floating-wa-panel {
@@ -6819,27 +6857,45 @@ main#main {
   }
 }
 
-@keyframes floating-wa-nudge {
+@keyframes floating-wa-bob {
   0%,
   100% {
-    transform: translateY(0) rotate(0deg);
+    transform: translateY(0);
   }
-  30% {
-    transform: translateY(-2px) rotate(-9deg);
+  50% {
+    transform: translateY(-7px);
   }
-  65% {
-    transform: translateY(0) rotate(6deg);
+}
+
+@keyframes floating-wa-wiggle {
+  0%,
+  62%,
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+  70% {
+    transform: rotate(-11deg) scale(1.06);
+  }
+  78% {
+    transform: rotate(9deg) scale(1.06);
+  }
+  85% {
+    transform: rotate(-6deg) scale(1.03);
+  }
+  92% {
+    transform: rotate(4deg) scale(1.01);
   }
 }
 
 @keyframes floating-wa-ring {
   0% {
-    opacity: 0.72;
-    transform: scale(1);
+    opacity: 0.65;
+    transform: scale(0.95);
   }
+  75%,
   100% {
     opacity: 0;
-    transform: scale(1.24);
+    transform: scale(1.45);
   }
 }
 
@@ -6860,6 +6916,16 @@ main#main {
     bottom: max(16px, env(safe-area-inset-bottom));
   }
 
+  .floating-wa-trigger {
+    width: 56px;
+    height: 56px;
+  }
+
+  .floating-wa-icon {
+    width: 52px;
+    height: 52px;
+  }
+
   .floating-wa-close {
     width: 44px;
     height: 44px;
@@ -6869,18 +6935,26 @@ main#main {
 
 @media (prefers-reduced-motion: reduce) {
   .floating-wa-trigger,
+  .floating-wa-float,
   .floating-wa-icon,
   .floating-wa-trigger-close,
   .floating-wa-submit,
   .floating-wa-close,
   .floating-wa-reset {
     transition: none;
+    animation: none;
+  }
+
+  .floating-wa-trigger:not(.is-open) .floating-wa-float::before {
+    animation: none;
+    opacity: 0;
   }
 
   .floating-wa-trigger:hover,
   .floating-wa-trigger:active,
-  .floating-wa-trigger:hover .floating-wa-icon,
-  .floating-wa-trigger:hover .floating-wa-trigger-close,
+  .floating-wa-trigger:not(.is-open):hover,
+  .floating-wa-trigger:not(.is-open):active,
+  .floating-wa-trigger.is-open:hover .floating-wa-trigger-close,
   .floating-wa-submit:hover {
     transform: none;
   }
